@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Add Application</title>
+</head>
+<body>
+
+<h2>Add Job Application</h2>
+
+<form action="/save" method="post">
+
+    <label>Company Name:</label>
+    <input type="text" name="companyname" required>
+    <br><br>
+
+    <label>Position:</label>
+    <input type="text" name="position" required>
+    <br><br>
+
+    <label>Application Date:</label>
+    <input type="date" name="applicationdate" required>
+    <br><br>
+
+    <label>Status:</label>
+    <select name="status">
+        <option>Applied</option>
+        <option>Interview Scheduled</option>
+        <option>Selected</option>
+        <option>Rejected</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit">Save</button>
+
+</form>
+
+<br>
+<a href="/">Back to Home</a>
+
+</body>
+</html>

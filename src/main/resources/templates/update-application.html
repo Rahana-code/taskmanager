@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Update Application</title>
+</head>
+<body>
+
+<h2>Update Application</h2>
+
+<form action="/save"
+      method="post"
+      th:object="${application}">
+
+    <input type="hidden" th:field="*{id}">
+
+    <label>Company Name:</label>
+    <input type="text" th:field="*{companyname}">
+    <br><br>
+
+    <label>Position:</label>
+    <input type="text" th:field="*{position}">
+    <br><br>
+
+    <label>Application Date:</label>
+    <input type="date" th:field="*{applicationdate}">
+    <br><br>
+
+    <label>Status:</label>
+
+    <select th:field="*{status}">
+        <option>Applied</option>
+        <option>Interview Scheduled</option>
+        <option>Selected</option>
+        <option>Rejected</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit">
+        Update
+    </button>
+
+</form>
+
+<br>
+<a href="/view">Back to View</a>
+
+</body>
+</html>
