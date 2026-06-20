@@ -2,114 +2,95 @@ package com.example.task.service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-import com.example.task.dto.JobRequestDTO;
-import com.example.task.dto.JobResponseDTO;
+import com.example.task.dto.*;
 import com.example.task.entity.JobApplication;
 import com.example.task.exception.JobValidationException;
 import com.example.task.repository.JobApplicationRepository;
 import com.example.task.validation.JobValidation;
 
 @Service
-@CacheConfig(cacheNames = "jobs")
 public class JobApplicationService {
 
     private final JobApplicationRepository repo;
 
-    public JobApplicationService(JobApplicationRepository repo) {
+    public JobApplicationService(
+            JobApplicationRepository repo) {
         this.repo = repo;
     }
 
-    // ---------------- MAPPER ----------------
-    public JobResponseDTO map(JobApplication j) {
+    private JobResponseDTO map(JobApplication job) {
+
         return new JobResponseDTO(
-                j.getId(),
-                j.getCompanyName(),
-                j.getPosition(),
-                j.getApplicationDate(),
-                j.getStatus()
-        );
+                job.getId(),
+                job.getCompanyName(),
+                job.getPosition(),
+                job.getApplicationDate(),
+                job.getStatus());
     }
 
-    // ---------------- CREATE ----------------
-    @CachePut(key = "#result.id")
     public JobResponseDTO create(JobRequestDTO dto) {
 
         JobValidation.validate(dto);
 
-        JobApplication j = new JobApplication();
-        j.setCompanyName(dto.getCompanyName());
-        j.setPosition(dto.getPosition());
-        j.setStatus(dto.getStatus());
-        j.setPassword(dto.getPassword()); // stored but hidden
-        j.setApplicationDate(LocalDate.now());
+        JobApplication job = JobApplication.builder()
+                .companyName(dto.getCompanyName())
+                .position(dto.getPosition())
+                .status(dto.getStatus())
+                .password(dto.getPassword())
+                .applicationDate(LocalDate.now())
+                .build();
 
-        JobApplication saved = repo.save(j);
-
-        return map(saved);
+        return map(repo.save(job));
     }
 
-    // ❗ FIX: DO NOT CACHE LIST (prevents stale data issue)
     public List<JobResponseDTO> getAll() {
+
         return repo.findAll()
                 .stream()
                 .map(this::map)
-                .toList();
+                .collect(Collectors.toList());
     }
 
-    // ---------------- GET BY ID ----------------
-    @Cacheable(key = "#id")
     public JobResponseDTO getById(Long id) {
 
-        JobApplication j = repo.findById(id)
+        JobApplication job = repo.findById(id)
                 .orElseThrow(() ->
-                        new JobValidationException("Application not found with id: " + id));
+                        new JobValidationException(
+                                "Job not found"));
 
-        return map(j);
+        return map(job);
     }
 
-    // ---------------- UPDATE ----------------
-    @CachePut(key = "#id")
-    public JobResponseDTO update(Long id, JobRequestDTO dto) {
+    public JobResponseDTO update(
+            Long id,
+            JobRequestDTO dto) {
 
         JobValidation.validate(dto);
 
-        JobApplication j = repo.findById(id)
+        JobApplication job = repo.findById(id)
                 .orElseThrow(() ->
-                        new JobValidationException("Application not found with id: " + id));
+                        new JobValidationException(
+                                "Job not found"));
 
-        j.setCompanyName(dto.getCompanyName());
-        j.setPosition(dto.getPosition());
-        j.setStatus(dto.getStatus());
-        j.setPassword(dto.getPassword());
+        job.setCompanyName(dto.getCompanyName());
+        job.setPosition(dto.getPosition());
+        job.setStatus(dto.getStatus());
+        job.setPassword(dto.getPassword());
 
-        JobApplication updated = repo.save(j);
-
-        return map(updated);
+        return map(repo.save(job));
     }
 
-    // ---------------- DELETE ----------------
-    @CacheEvict(key = "#id")
     public void delete(Long id) {
 
-        if (!repo.existsById(id)) {
-            throw new JobValidationException("Application not found with id: " + id);
-        }
+        JobApplication job = repo.findById(id)
+                .orElseThrow(() ->
+                        new JobValidationException(
+                                "Job not found"));
 
-        repo.deleteById(id);
-    }
-
-    // ---------------- CUSTOM QUERY ----------------
-    public List<JobResponseDTO> getByStatus(String status) {
-        return repo.findByStatus(status)
-                .stream()
-                .map(this::map)
-                .toList();
+        repo.delete(job);
     }
 }

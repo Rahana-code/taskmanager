@@ -11,28 +11,30 @@ import com.example.task.dto.ErrorResponseDTO;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(JobValidationException.class)
-    public ResponseEntity<ErrorResponseDTO> handleValidation(JobValidationException ex) {
+    public ResponseEntity<ErrorResponseDTO> handleValidation(
+            JobValidationException ex) {
 
-        return new ResponseEntity<>(
-                new ErrorResponseDTO(
-                        LocalDateTime.now(),
-                        400,
-                        ex.getMessage()
-                ),
-                HttpStatus.BAD_REQUEST
-        );
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                ex.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(error);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponseDTO> handleGeneric(Exception ex) {
+    public ResponseEntity<ErrorResponseDTO> handleGeneric(
+            Exception ex) {
 
-        return new ResponseEntity<>(
-                new ErrorResponseDTO(
-                        LocalDateTime.now(),
-                        500,
-                        ex.getMessage()
-                ),
-                HttpStatus.INTERNAL_SERVER_ERROR
-        );
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                LocalDateTime.now(),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                ex.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(error);
     }
 }
